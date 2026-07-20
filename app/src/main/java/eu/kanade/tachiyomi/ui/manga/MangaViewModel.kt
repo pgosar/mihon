@@ -267,7 +267,7 @@ class MangaViewModel(
                 fetchDetails = true,
                 fetchChapters = true,
             )
-            if (manualFetch && successState?.hasLoggedInTrackers == true) {
+            if (manualFetch) {
                 refreshTrackers()
             }
             updateSuccessState { it.copy(isRefreshingData = false) }
