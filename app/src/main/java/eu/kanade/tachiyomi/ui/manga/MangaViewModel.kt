@@ -86,6 +86,7 @@ import tachiyomi.source.local.isLocal
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import kotlin.math.floor
+import kotlin.time.Duration
 
 class MangaViewModel(
     private val context: Context,
@@ -794,6 +795,20 @@ class MangaViewModel(
                     )
                 }
             }
+    }
+
+    suspend fun refreshPageTrackersIfStale(
+        refreshTracks: RefreshTracks = Injekt.get(),
+    ): Duration {
+        val result = refreshTracks.awaitPageTrackersIfStale(mangaId)
+        result.failures
+            .filter { it.first != null }
+            .forEach { (track, e) ->
+                logcat(LogPriority.ERROR, e) {
+                    "Failed to automatically refresh page tracker data mangaId=$mangaId for service ${track!!.id}"
+                }
+            }
+        return result.nextRefreshIn
     }
 
     /**
